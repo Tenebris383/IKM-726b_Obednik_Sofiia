@@ -31,6 +31,7 @@ namespace SCADA.web.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         [Authorize(Policy = "CanReadSavings")]
 
         public async Task<IActionResult> Save()
