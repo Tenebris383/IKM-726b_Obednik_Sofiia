@@ -9,7 +9,7 @@ public class JournalController : Controller
     
     public JournalController(ApplicationDbContext db)
     {
-        db = _db;
+        _db = db;
     }
     public IActionResult Index()
     {

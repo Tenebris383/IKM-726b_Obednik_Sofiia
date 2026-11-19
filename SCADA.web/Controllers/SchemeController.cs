@@ -35,6 +35,7 @@ namespace SCADA.web.Controllers
 
         public async Task<IActionResult> Save()
         {
+            string userName = User.Identity?.Name ?? "unknown";
             foreach (var sensor in _cache.GetAll()) 
             {
                 _db.SensorSamples.Add(new SensorSample
@@ -43,7 +44,8 @@ namespace SCADA.web.Controllers
                      Topic = sensor.Topic,
                      Value = sensor.Value,
                      Unit = sensor.Unit,
-                     MeasuredAtUtc = sensor.MeasuredAtUtc
+                     MeasuredAtUtc = sensor.MeasuredAtUtc,
+                     SavedBy = userName
 
                 });
             }
