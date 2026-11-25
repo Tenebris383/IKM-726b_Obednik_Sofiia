@@ -1,8 +1,11 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using SCADA.web.Data;
+using SCADA.web.Security;
 
 namespace SCADA.web.Controllers;
 
+[Authorize(Roles = AppRoles.Admin)]
 public class JournalController : Controller
 {
     private readonly ApplicationDbContext _db;

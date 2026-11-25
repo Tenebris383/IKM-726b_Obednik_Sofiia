@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Builder;
 using SCADA.web.Data;
 using SCADA.web.Sevices;
+using SCADA.web.Security;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -26,7 +27,9 @@ builder.Services.AddDefaultIdentity<IdentityUser>(options =>
     options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
     options.Lockout.AllowedForNewUsers = true;
 })
-.AddEntityFrameworkStores<ApplicationDbContext>();
+.AddRoles<IdentityRole>()
+.AddEntityFrameworkStores<ApplicationDbContext>(); 
+
 
 builder.Services.ConfigureApplicationCookie(options =>
 {
@@ -50,6 +53,10 @@ builder.Services.Configure<Microsoft.AspNetCore.Mvc.RazorPages.RazorPagesOptions
     options.Conventions.AllowAnonymousToAreaPage("Identity", "/Account/Register");
 
 });
+builder.Services.Configure<SecurityStampValidatorOptions>(options =>
+{
+    options.ValidationInterval = TimeSpan.FromMinutes(1);
+});
 
 builder.Services.AddAuthorization(options =>
 {
@@ -58,7 +65,13 @@ options.FallbackPolicy = new AuthorizationPolicyBuilder()
                             .Build();
 options.AddPolicy("CanReadSavings", policy =>
     {
-        policy.RequireAuthenticatedUser();
+        policy.RequireRole(AppRoles.Operator, AppRoles.Technician,
+        AppRoles.Admin);
+    });
+
+    options.AddPolicy("CanConfigure", policy =>
+    {
+        policy.RequireRole(AppRoles.Technician, AppRoles.Admin);
     });
 });
 
@@ -68,6 +81,10 @@ builder.Services.AddHostedService<MQTTListener>();
 
 var app = builder.Build();
 
+using (IServiceScope scope = app.Services.CreateScope())
+{
+    await IdentitySeeder.SeedAsync(scope.ServiceProvider);
+}
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {

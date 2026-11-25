@@ -1,0 +1,32 @@
+﻿@model IReadOnlyList<SensorView> 
+<h2>Sensor settings</h2> 
+<p class="text-success">@TempData["Message"]</p> 
+<table class="table"> 
+    <tr><th>Sensor</th><th>Alarm above</th><th>Alarm below</th></tr> 
+    <tbody>
+        @foreach (SensorView s in Model)
+        {
+            <tr>
+                <td>@s.Name</td>
+
+                <td>
+                    <form method="post" asp-action="UpdateMax"
+                          class="d-flex gap-2">
+                        <input type="hidden" name="topic" value="@s.Topic" />
+                        <input type="number" name="max" value="@s.Max" class="form-control" style="max-width: 150px;" />
+                        <button class="btn btn-warning">Save</button>
+                    </form>
+                </td>
+
+                <td>
+                    <form method="post" asp-action="UpdateMin"
+                          class="d-flex gap-2">
+                        <input type="hidden" name="topic" value="@s.Topic" />
+                        <input type="number" name="min" value="@s.Min" class="form-control" style="max-width: 150px;" />
+                        <button class="btn btn-warning">Save</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table> 

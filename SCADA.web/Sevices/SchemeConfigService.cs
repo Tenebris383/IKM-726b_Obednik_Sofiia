@@ -49,5 +49,30 @@ namespace SCADA.web.Sevices
             return _sensors;
         }
 
+        public bool UpdateMin(string topic, int min)
+        {
+            foreach (SensorView sensor in _sensors)
+            {
+                if (sensor.Topic == topic)
+                {
+                    sensor.Min = min;
+                    return true;
+                }
+            }
+            return false;
+        }
+        public bool UpdateMax(string topic, int max)
+        {
+            foreach (SensorView sensor in _sensors)
+            {
+                if (sensor.Topic == topic)
+                {
+                    sensor.Max = max;
+                    return true;
+                }
+            }
+            return false;
+        }
+
     }
 }
