@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Builder;
+using SCADA.web.Notifications;
 using SCADA.web.Data;
 using SCADA.web.Sevices;
 using SCADA.web.Security;
@@ -78,6 +79,13 @@ options.AddPolicy("CanReadSavings", policy =>
 builder.Services.AddSingleton<LiveValuesCache>();
 builder.Services.AddSingleton<AcutatorStateCache>();
 builder.Services.AddSingleton<SchemeConfigService>();
+builder.Services.Configure<TelegramOptions>(
+builder.Configuration.GetSection("Telegram"));
+builder.Services.AddHttpClient();
+builder.Services.AddSingleton<INotificationChannel, TelegramChannel>();
+builder.Services.AddSingleton<INotificationChannel, LogChannel>();
+builder.Services.AddSingleton<NotificationService>();
+builder.Services.AddSingleton<AlarmMonitor>();
 builder.Services.AddHostedService<MQTTListener>();
 
 var app = builder.Build();

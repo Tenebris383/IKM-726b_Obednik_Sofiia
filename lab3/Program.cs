@@ -112,7 +112,7 @@ public class Program
         SensorConfiguration[] sensors,
         AcutatorConfiguration[] acutators)
     {
-        for (int iteration = 1; iteration<11; iteration++)
+        for (int iteration = 1; ; iteration++)
         {
             Console.WriteLine($"Iteration {iteration}.");
 

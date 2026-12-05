@@ -2,6 +2,7 @@
 using MQTTnet;
 using Sensors.Entities;
 using System.Text.Json;
+using SCADA.web.Notifications;
 namespace SCADA.web.Sevices;
 
 public class MQTTListener : BackgroundService
@@ -10,13 +11,15 @@ public class MQTTListener : BackgroundService
     new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
     private readonly LiveValuesCache _cache;
     private readonly AcutatorStateCache _acutatorCache;
+    private readonly AlarmMonitor _alarms;
     private readonly IConfiguration _config;
     private readonly ILogger<MQTTListener> _logger;
 
-    public MQTTListener(LiveValuesCache cache, AcutatorStateCache acutatorCache, IConfiguration config, ILogger<MQTTListener> logger)
+    public MQTTListener(LiveValuesCache cache, AcutatorStateCache acutatorCache, AlarmMonitor alarms, IConfiguration config, ILogger<MQTTListener> logger)
     {
         _cache = cache;
         _acutatorCache = acutatorCache;
+        _alarms = alarms;
         _config = config;
         _logger = logger;
     }
@@ -55,7 +58,7 @@ public class MQTTListener : BackgroundService
         _config["Mqtt:TopicFilter"]);
         await Task.Delay(Timeout.Infinite, stoppingToken);
     }
-    private Task OnMessageReceivedAsync(MqttApplicationMessageReceivedEventArgs e)
+    private async Task OnMessageReceivedAsync(MqttApplicationMessageReceivedEventArgs e)
     {
         try
         {
@@ -76,7 +79,7 @@ public class MQTTListener : BackgroundService
                     });
                 }
 
-                return Task.CompletedTask;
+                return;
             }
             MqttPayload? payload = JsonSerializer.Deserialize<MqttPayload>
             (json, JsonOptions);
@@ -90,13 +93,13 @@ public class MQTTListener : BackgroundService
                     MeasuredAtUtc = payload.MeasuredAtUtc
                 };
                 _cache.Update(reading);
+                await _alarms.CheckAsync(reading);
             }
         }
         catch (Exception ex)
         {
             _logger.LogWarning(ex, "Не вдалося обробити повідомлення");
         }
-        return Task.CompletedTask;
     }
 
     private class MqttPayload
