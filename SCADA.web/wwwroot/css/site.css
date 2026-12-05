@@ -124,3 +124,75 @@ body {
         color: #fff;
         font-weight: bold;
     }
+.acutator {
+    position: absolute;
+    width: 180px;
+    padding: 6px 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-radius: 6px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, .25);
+    background: #e3e3e3;
+    color: #666;
+    transition: background 0.3s, color 0.3s;
+}
+
+    .acutator .icon {
+        display: inline-block;
+        font-size: 28px;
+        line-height: 1;
+        white-space: nowrap;
+    }
+
+    .acutator .state {
+        font-size: 18px;
+        font-weight: bold;
+    }
+
+    .acutator.on {
+        background: #d4f5dc;
+        color: #14672b;
+        outline: 2px solid #2e9e4d;
+    }
+
+        /* Водоскид */
+        .acutator.on[data-kind="water"] .icon {
+            color: #168ed1;
+            animation: acutator-flow 1.5s ease-in-out infinite;
+        }
+
+        /* Збудження генератора */
+        .acutator.on[data-kind="excitation"] .icon {
+            color: #e6a700;
+            animation: acutator-electric 0.8s ease-in-out infinite;
+        }
+
+/* Анімація руху води */
+@keyframes acutator-flow {
+    0%, 100% {
+        transform: translateX(-3px) scaleY(1);
+    }
+
+    50% {
+        transform: translateX(3px) scaleY(1.25);
+    }
+}
+
+/* Анімація електричної активності */
+@keyframes acutator-electric {
+    0%, 100% {
+        opacity: 0.7;
+        transform: scale(1);
+        text-shadow: none;
+    }
+
+    50% {
+        opacity: 1;
+        transform: scale(1.15);
+        text-shadow: 0 0 10px #ffc107;
+    }
+}
+.acutator.off .icon {
+    filter: grayscale(1);
+}

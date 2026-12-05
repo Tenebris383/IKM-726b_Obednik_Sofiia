@@ -1,4 +1,5 @@
-﻿using MQTTnet;
+﻿using Microsoft.IdentityModel.Tokens;
+using MQTTnet;
 using Sensors.Entities;
 using System.Text.Json;
 namespace SCADA.web.Sevices;
@@ -8,12 +9,14 @@ public class MQTTListener : BackgroundService
     private static readonly JsonSerializerOptions JsonOptions =
     new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
     private readonly LiveValuesCache _cache;
+    private readonly AcutatorStateCache _acutatorCache;
     private readonly IConfiguration _config;
     private readonly ILogger<MQTTListener> _logger;
 
-    public MQTTListener(LiveValuesCache cache, IConfiguration config, ILogger<MQTTListener> logger)
+    public MQTTListener(LiveValuesCache cache, AcutatorStateCache acutatorCache, IConfiguration config, ILogger<MQTTListener> logger)
     {
         _cache = cache;
+        _acutatorCache = acutatorCache;
         _config = config;
         _logger = logger;
     }
@@ -45,6 +48,7 @@ public class MQTTListener : BackgroundService
         MqttClientSubscribeOptions subscribeOptions =
         factory.CreateSubscribeOptionsBuilder()
         .WithTopicFilter(_config["Mqtt:TopicFilter"]!)
+        .WithTopicFilter(_config["Mqtt:AcutatorTopicFilter"]!)
         .Build();
         await client.SubscribeAsync(subscribeOptions, stoppingToken);
         _logger.LogInformation("Subscribed on {Filter}",
@@ -57,6 +61,23 @@ public class MQTTListener : BackgroundService
         {
             string topic = e.ApplicationMessage.Topic;
             string json = e.ApplicationMessage.ConvertPayloadToString();
+            if (topic.Contains("/acutators/"))
+            {
+                AcutatorPayload? acutatorPayload =
+                    JsonSerializer.Deserialize<AcutatorPayload>(json, JsonOptions);
+                if (acutatorPayload is not null)
+                {
+                    _acutatorCache.Update(new AcutatorState
+                    {
+                        Topic = topic,
+                        IsOn = acutatorPayload.IsOn,
+                        Reason = acutatorPayload.Reason,
+                        ChangedAtUtc = acutatorPayload.ChangedAtUtc
+                    });
+                }
+
+                return Task.CompletedTask;
+            }
             MqttPayload? payload = JsonSerializer.Deserialize<MqttPayload>
             (json, JsonOptions);
             if (payload is not null)
@@ -83,6 +104,12 @@ public class MQTTListener : BackgroundService
         public double Value { get; set; }
         public string Unit { get; set; } = "";
         public DateTimeOffset MeasuredAtUtc { get; set; }
+    }
+    private class AcutatorPayload
+    {
+        public bool IsOn { get; set; }
+        public string Reason { get; set; } = "";
+        public DateTimeOffset ChangedAtUtc { get; set; }
     }
 }
 

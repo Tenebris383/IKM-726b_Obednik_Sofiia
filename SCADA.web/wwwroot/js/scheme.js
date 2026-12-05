@@ -44,5 +44,46 @@ async function refresh()
         console.error('Update error', e)
     }
 }
+function showAcutator(a) {
+    console.log("Acutator received:", a);
+
+    document.querySelectorAll(
+        `.acutator[data-topic="${a.topic}"]`
+    ).forEach(el => {
+
+        console.log("Card found:", el);
+
+        el.classList.toggle('on', a.isOn);
+        el.classList.toggle('off', !a.isOn);
+
+        el.querySelector('.state').textContent =
+            a.isOn ? 'УВІМК' : 'ВИМК';
+
+        el.title = a.reason;
+    });
+}
+ 
+async function refreshAcutators() { 
+    try { 
+        const res = await fetch('/Scheme/Acutators'); 
+ 
+        if (res.redirected) { 
+            window.location.reload(); 
+            return; 
+        } 
+ 
+        if (!res.ok) { 
+            throw new Error(`HTTP ${res.status}`); 
+        } 
+ 
+        const list = await res.json(); 
+ 
+        list.forEach(showAcutator); 
+    } catch (e) { 
+        console.error('Помилка оновлення механізмів', e); 
+    } 
+} 
 refresh();
+refreshAcutators();
 setInterval(refresh, 2000);
+setInterval(refreshAcutators, 1000);

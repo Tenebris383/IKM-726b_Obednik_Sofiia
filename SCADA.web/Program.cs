@@ -76,6 +76,7 @@ options.AddPolicy("CanReadSavings", policy =>
 });
 
 builder.Services.AddSingleton<LiveValuesCache>();
+builder.Services.AddSingleton<AcutatorStateCache>();
 builder.Services.AddSingleton<SchemeConfigService>();
 builder.Services.AddHostedService<MQTTListener>();
 

@@ -9,7 +9,7 @@ namespace Sensors
 
         public override void ReadValue()
         {
-            Value = Random.Shared.NextDouble() * 100;
+            Value = Random.Shared.NextDouble() * 16;
 
             Console.WriteLine($"Sensor {Name} measured voltage {Value:F2} kV.");
         }

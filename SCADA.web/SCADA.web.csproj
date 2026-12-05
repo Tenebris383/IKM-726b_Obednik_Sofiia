@@ -23,7 +23,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Control\Control.csproj" />
-    <ProjectReference Include="..\lab3\Obednik_IKM-M726b.csproj" />
+    <ProjectReference Include="..\lab3\HydroelectricPowerPlant.csproj" />
     <ProjectReference Include="..\Sensors\Sensors.csproj" />
   </ItemGroup>
 

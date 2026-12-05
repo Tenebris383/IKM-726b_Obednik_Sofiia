@@ -43,6 +43,22 @@ namespace SCADA.web.Sevices
                 Name = "Position of the gate", Topic = "hydroelectricPowerPlant/1/sensors/gate/position", X = 15, Y = 145, Min = 0, Max = 100
             }
         };
+        private readonly List<AcutatorView> _acutators = new List<AcutatorView>
+        {
+            new AcutatorView
+            {
+                Name = "Spillway", Topic = "hydroelectricPowerPlant/1/acutators/spillway/state", Kind = "water", X = 215, Y = 30
+            },
+            new AcutatorView
+            {
+                Name = "Excitation", Topic = "hydroelectricPowerPlant/1/acutators/excitation/state", Kind = "excitation", X = 650, Y = 175
+            }
+        };
+
+        public IReadOnlyList<AcutatorView> GetAcutators()
+        {
+            return _acutators;
+        }
 
         public IReadOnlyList<SensorView> GetSensors()
         {

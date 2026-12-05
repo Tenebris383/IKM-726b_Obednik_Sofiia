@@ -1,7 +1,7 @@
 <Solution>
   <Folder Name="/Solution Items/" />
   <Project Path="Control/Control.csproj" />
-  <Project Path="lab3/Obednik_IKM-M726b.csproj" />
+  <Project Path="lab3/HydroelectricPowerPlant.csproj" />
   <Project Path="Models/Models.csproj" />
   <Project Path="SCADA.web/SCADA.web.csproj" Id="8dd54a58-10c1-4717-a868-3f0932ccddf1" />
   <Project Path="Sensors/Sensors.csproj" />

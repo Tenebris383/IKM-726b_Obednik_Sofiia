@@ -10,21 +10,28 @@ namespace SCADA.web.Controllers
     public class SchemeController : Controller
     {
         private readonly LiveValuesCache _cache;
+        private readonly AcutatorStateCache _acutatorCache;
         private readonly SchemeConfigService _scheme;
         private readonly ApplicationDbContext _db;
 
-        public SchemeController(LiveValuesCache cache, SchemeConfigService scheme, ApplicationDbContext db)
+        public SchemeController(LiveValuesCache cache, AcutatorStateCache acutatorCache, SchemeConfigService scheme, ApplicationDbContext db)
         {
             _cache = cache;
+            _acutatorCache = acutatorCache;
             _scheme = scheme;
             _db = db;
         }
         public IActionResult Index()
         {
+            ViewBag.Acutators = _scheme.GetAcutators();
             return View(_scheme.GetSensors());
         }
 
         [HttpGet]
+        public IActionResult Acutators()
+        {
+            return Json(_acutatorCache.GetAll());
+        }
         public IActionResult Current()
         {
             return Json(_cache.GetAll());

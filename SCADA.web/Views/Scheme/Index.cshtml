@@ -20,6 +20,16 @@
         <div class="value">-</div>
     </div>
 }
+@foreach (AcutatorView a in (IReadOnlyList<AcutatorView>)ViewBag.Acutators) 
+{ 
+    <div class="acutator off" data-topic="@a.Topic" data-kind="@a.Kind" style="left: @(a.X)px; top: @(a.Y)px;">
+        <span class="icon">@(a.Kind == "water" ? "≋" : "⚡⚡")</span>
+        <div class="info"> 
+            <div class="name">@a.Name</div> 
+            <div class="state">ВИМК</div> 
+        </div> 
+    </div> 
+} 
 </div>
 
 <table class="cal">
