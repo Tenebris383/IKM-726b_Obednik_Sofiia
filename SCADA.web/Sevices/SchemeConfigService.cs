@@ -20,11 +20,11 @@ namespace SCADA.web.Sevices
             },
             new SensorView
             {
-                Name = "Pressure before turbine", Topic = "hydroelectricPowerPlant/1/sensors/turbine/pressureBefore", X = 235, Y = 315, Min = 0.3, Max = 0.8
+                Name = "Pressure before turbine", Topic = "hydroelectricPowerPlant/1/sensors/turbine/pressureBefore", X = 235, Y = 315, Min = 3, Max = 8
             },
             new SensorView
             {
-                Name = "Pressure after turbine", Topic = "hydroelectricPowerPlant/1/sensors/turbine/pressureAfter", X = 500, Y = 360, Min = 0.05, Max = 0.2
+                Name = "Pressure after turbine", Topic = "hydroelectricPowerPlant/1/sensors/turbine/pressureAfter", X = 500, Y = 360, Min = 1, Max = 3
             },
             new SensorView
             {
@@ -36,7 +36,7 @@ namespace SCADA.web.Sevices
             },
             new SensorView
             {
-                Name = "Current of the generator", Topic = "hydroelectricPowerPlant/1/sensors/generator/current", X = 650, Y = 105, Min = 0.2, Max = 1.2
+                Name = "Current of the generator", Topic = "hydroelectricPowerPlant/1/sensors/generator/current", X = 650, Y = 105, Min = 2, Max = 12
             },
             new SensorView
             {

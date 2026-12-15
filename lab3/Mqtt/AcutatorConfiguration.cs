@@ -1,5 +1,4 @@
 ﻿using Control;
-using Models;
 using Sensors;
 
 namespace HydroelecricPowerPlant.Mqtt;
@@ -11,18 +10,11 @@ public class AcutatorConfiguration
     public Sensor ControlSensor { get; set; }
     public string Topic { get; set; }
 
-    // Пороги вмикання та вимикання виконавчого механізму.
-    // Різниця між порогами забезпечує гістерезис.
     public double OnLevel { get; set; }
     public double OffLevel { get; set; }
 
-    // true - вмикати при перевищенні OnLevel
-    // (відкриття водоскиду при високому рівні води).
-    // false - вмикати при зниженні до OnLevel
-    // (збудження генератора при низькій напрузі).
     public bool OnWhenAbove { get; set; }
 
-    // Останній стан, опублікований в MQTT
     public bool? PublishedState { get; set; }
 
     public AcutatorConfiguration(
@@ -43,7 +35,7 @@ public class AcutatorConfiguration
         OnWhenAbove = onWhenAbove;
     }
 
-    // Перевірка необхідності перемикання механізму
+
     public string? Evaluate()
     {
         double value = ControlSensor.Value;
