@@ -1,19 +1,156 @@
-﻿@model List<SCADA.web.Data.SensorSample>
+﻿
+@model List<SCADA.web.Data.SensorSample>
+@using Sensors.Entities
 
-<h2>Історія показань</h2>
+@{
+    ViewData["Title"] = "History";
 
-<a asp-action="Index"> ← До мнемосхеми</a>
+    var sensors =
+        (IReadOnlyList<SensorView>)ViewBag.Sensors;
 
-<table class=" table table-sm mt-2">
-    <tr><th>Час</th><th>Топік</th><th>Значення</th><th>Хто зберіг</th></tr>
+    string? selectedTopic = ViewBag.SelectedTopic;
 
-    @foreach(var s in Model)
-    {
-        <tr>
-            <td>@s.MeasuredAtUtc.ToLocalTime().ToString("dd.MM HH:mm:ss")</td>
-            <td>@s.Topic</td>
-            <td>@s.Value</td>
-            <td>@s.SavedBy</td>
-        </tr>
-    }
-</table>
+    var sensorNames = sensors.ToDictionary(
+        s => s.Topic, s => s.Name);
+}
+
+<h2 class="mb-3">Sensor history</h2>
+
+<a asp-action="Index">
+    ← Back to scheme
+</a>
+
+<div class="card mt-3 mb-3">
+    <div class="card-body">
+
+        <form method="get" asp-action="History">
+
+            <div class="row g-3">
+
+                <div class="col-md-4">
+                    <label class="form-label">
+                        Sensor
+                    </label>
+
+                    <select name="topic"
+                            class="form-select">
+
+                        <option value="">
+                            All sensors
+                        </option>
+
+                        @foreach (var sensor in sensors)
+                        {
+                            <option value="@sensor.Topic"
+                                    selected="@(selectedTopic == sensor.Topic)">
+                                @sensor.Name
+                            </option>
+                        }
+
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">
+                        From
+                    </label>
+
+                    <input type="datetime-local"
+                           name="from"
+                           value="@ViewBag.From"
+                           class="form-control" />
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">
+                        To
+                    </label>
+
+                    <input type="datetime-local"
+                           name="to"
+                           value="@ViewBag.To"
+                           class="form-control" />
+                </div>
+
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 mt-3">
+
+                <button type="submit"
+                        class="btn btn-primary">
+                    Apply filters
+                </button>
+
+                <a asp-action="History"
+                   class="btn btn-outline-secondary">
+                    Reset
+                </a>
+
+                <button type="submit"
+                        formaction="@Url.Action("ExportCsv", "Scheme")"
+                        class="btn btn-outline-success ms-auto">
+                    Export CSV
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+<p class="text-muted">
+    Records found: <b>@Model.Count</b>
+</p>
+
+<div class="table-responsive">
+
+    <table class="table table-striped table-hover">
+
+        <thead class="table-light">
+            <tr>
+                <th>Time</th>
+                <th>Sensor</th>
+                <th>Value</th>
+                <th>Unit</th>
+                <th>Saved by</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            @foreach (var s in Model)
+            {
+                <tr>
+                    <td>
+                        @s.MeasuredAtUtc.ToLocalTime()
+                            .ToString("dd.MM.yyyy HH:mm:ss")
+                    </td>
+
+                    <td title="@s.Topic">
+                        @(sensorNames.TryGetValue(
+                            s.Topic, out var name)
+                            ? name : s.Topic)
+                    </td>
+
+                    <td>@s.Value.ToString("F2")</td>
+
+                    <td>@s.Unit</td>
+
+                    <td>@s.SavedBy</td>
+                </tr>
+            }
+
+        </tbody>
+
+    </table>
+
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info">
+        No records found for the selected filters.
+    </div>
+}
+

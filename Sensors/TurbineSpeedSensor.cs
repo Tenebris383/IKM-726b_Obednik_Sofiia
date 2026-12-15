@@ -9,7 +9,7 @@ namespace Sensors
 
         public override void ReadValue()
         {
-            Value = Random.Shared.NextDouble() * 100;
+            Value = Random.Shared.NextDouble() * 170 +50;
             Console.WriteLine($"Sensor {Name} measured speed {Value:F0} Rpm.");
         }
     }

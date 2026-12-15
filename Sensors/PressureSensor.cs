@@ -10,7 +10,7 @@ namespace Sensors
         public override void ReadValue()
         {
 
-                Value = Random.Shared.NextDouble() * 100;
+                Value = Random.Shared.NextDouble() * 1;
 
 
             Console.WriteLine($"Sensor {Name} measured pressure {Value:F2} MPa.");

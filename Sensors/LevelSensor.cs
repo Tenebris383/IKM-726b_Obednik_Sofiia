@@ -12,7 +12,7 @@ namespace Sensors
         public override void ReadValue()
         {
 
-                Value = Random.Shared.NextDouble() * 100;
+                Value = Random.Shared.NextDouble() * 80;
 
             Console.WriteLine($"Sensor {Name} measured level {Value:F2} m.");
         }

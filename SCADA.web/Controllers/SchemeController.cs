@@ -1,8 +1,11 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Humanizer;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using SCADA.web.Data;
 using SCADA.web.Sevices;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.AspNetCore.Authorization;
+using System.Globalization;
+using System.Text;
 
 namespace SCADA.web.Controllers
 {
@@ -62,11 +65,123 @@ namespace SCADA.web.Controllers
             return RedirectToAction("History");
         }
 
-        public async Task<IActionResult> History()
+        [HttpGet]
+        public async Task<IActionResult> History(string? topic, DateTime? from, DateTime? to)
         {
-            var samples = await _db.SensorSamples.OrderByDescending(s => s.Id).Take(50).ToListAsync();
+            ViewBag.Sensors = _scheme.GetSensors();
+            ViewBag.SelectedTopic = topic;
+            ViewBag.From = from?.ToString("yyyy-MM-ddTHH:mm");
+            ViewBag.To = to?.ToString("yyyy-MM-ddTHH:mm");
+
+            var samples = await FilterHistory(topic, from, to)
+                .OrderByDescending(s => s.MeasuredAtUtc)
+                .ToListAsync();
 
             return View(samples);
+        }
+        private IQueryable<SensorSample> FilterHistory(string? topic, DateTime? from,DateTime? to)
+        {
+            var query = _db.SensorSamples.AsNoTracking();
+
+            if (!string.IsNullOrWhiteSpace(topic))
+            {
+                query = query.Where(s => s.Topic == topic);
+            }
+
+            if (from.HasValue)
+            {
+                var fromUtc = new DateTimeOffset(
+                    DateTime.SpecifyKind(
+                        from.Value, DateTimeKind.Local))
+                    .ToUniversalTime();
+
+                query = query.Where(
+                    s => s.MeasuredAtUtc >= fromUtc);
+            }
+
+            if (to.HasValue)
+            {
+                var toUtc = new DateTimeOffset(
+                    DateTime.SpecifyKind(
+                        to.Value, DateTimeKind.Local))
+                    .ToUniversalTime()
+                    .AddMinutes(1);
+
+                query = query.Where(
+                    s => s.MeasuredAtUtc < toUtc);
+            }
+
+            return query;
+        }
+        [HttpGet]
+        public async Task<IActionResult> ExportCsv(
+    string? topic,
+    DateTime? from,
+    DateTime? to)
+        {
+            var samples = await FilterHistory(topic, from, to)
+                .OrderByDescending(s => s.MeasuredAtUtc)
+                .ToListAsync();
+
+            var sensors = _scheme.GetSensors()
+                .ToDictionary(s => s.Topic, s => s.Name);
+
+            var csv = new StringBuilder();
+
+            csv.AppendLine(
+                "Time;Sensor;Topic;Value;Unit;Saved by");
+
+            foreach (var sample in samples)
+            {
+                string sensorName = sensors.TryGetValue(
+                    sample.Topic, out var name)
+                    ? name
+                    : sample.Topic;
+
+                csv.AppendLine(string.Join(";",
+                    EscapeCsv(sample.MeasuredAtUtc
+                        .ToLocalTime()
+                        .ToString("dd.MM.yyyy HH:mm:ss")),
+
+                    EscapeCsv(sensorName),
+
+                    EscapeCsv(sample.Topic),
+
+                    sample.Value.ToString(
+                        CultureInfo.GetCultureInfo("uk-UA")),
+
+                    EscapeCsv(sample.Unit),
+
+                    EscapeCsv(sample.SavedBy)
+                ));
+            }
+
+            var encoding = new UTF8Encoding(true);
+
+            byte[] bytes = encoding.GetPreamble()
+                .Concat(encoding.GetBytes(csv.ToString()))
+                .ToArray();
+
+            string fileName =
+                $"SensorHistory_{DateTime.Now:yyyy-MM-dd_HH-mm-ss}.csv";
+
+            return File(
+                bytes,
+                "text/csv; charset=utf-8",
+                fileName);
+        }
+
+        private static string EscapeCsv(string value)
+        {
+            value ??= "";
+
+            if (value.Length > 0 &&
+                "=+-@\t\r\n".Contains(value[0]))
+            {
+                value = "'" + value;
+            }
+
+            return "\"" + value.Replace("\"", "\"\"") + "\"";
         }
 
     }
