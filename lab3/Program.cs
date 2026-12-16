@@ -4,9 +4,12 @@ using MQTTnet;
 using HydroelecricPowerPlant.Mqtt;
 using Sensors;
 using System.Text.Json;
+using System.Collections.Concurrent;
 
 public class Program
 {
+    private static readonly ConcurrentQueue<
+    (string Topic, string Json)> Commands = new();
     public static async Task Main()
     {
         SensorConfiguration[] sensors = CreateSensors();
@@ -14,12 +17,25 @@ public class Program
 
         var factory = new MqttClientFactory();
         using var mqttClient = factory.CreateMqttClient();
+        mqttClient.ApplicationMessageReceivedAsync += e =>
+        {
+            Commands.Enqueue((
+                e.ApplicationMessage.Topic,
+                e.ApplicationMessage.ConvertPayloadToString()
+            ));
 
+            return Task.CompletedTask;
+        };
         var options = new MqttClientOptionsBuilder()
             .WithTcpServer("127.0.0.1", 1883)
             .Build();
 
         await mqttClient.ConnectAsync(options);
+        await mqttClient.SubscribeAsync(
+        factory.CreateSubscribeOptionsBuilder()
+        .WithTopicFilter(
+            "hydroelectricPowerPlant/1/commands/+")
+        .Build());
         Console.WriteLine("Connected to MQTT broker.");
 
         await RunSimulationAsync(mqttClient, sensors, acutators);
@@ -120,6 +136,8 @@ public class Program
                 await PublicSensorReadingAsync(mqttClient, sensor);
             }
 
+            ProcessCommands(acutators);
+
             foreach (var acutator in acutators)
             {
                 await UpdateAcutatorAsync(mqttClient, acutator);
@@ -169,7 +187,8 @@ public class Program
         string payload = JsonSerializer.Serialize(new
         {
             isOn = isOn,
-            reason = reason ?? "initial state",
+            reason = reason ?? (configuration.ManualMode
+            ? "Manual control": "Automatic control"),
             changedAtUtc = DateTimeOffset.UtcNow
         });
 
@@ -186,5 +205,71 @@ public class Program
 
         Console.WriteLine(
             $"Published {configuration.Topic} -> {payload}");
+    }
+    private static void ProcessCommands(
+    AcutatorConfiguration[] acutators)
+    {
+        while (Commands.TryDequeue(out var command))
+        {
+            try
+            {
+                string name = command.Topic.Split('/').Last();
+
+                var actuator = acutators.FirstOrDefault(a =>
+                    a.Name.Equals(name,
+                        StringComparison.OrdinalIgnoreCase));
+
+                if (actuator == null)
+                    continue;
+
+                using var json = JsonDocument.Parse(command.Json);
+
+                var data = json.RootElement;
+
+                switch (data.GetProperty("operation").GetString())
+                {
+                    case "ON":
+                        actuator.ManualMode = true;
+                        actuator.Acutator.TurnOn();
+                        break;
+
+                    case "OFF":
+                        actuator.ManualMode = true;
+                        actuator.Acutator.TurnOff();
+                        break;
+
+                    case "AUTO":
+                        actuator.ManualMode = false;
+                        break;
+
+                    case "SET":
+                        double on = data.GetProperty("onLevel")
+                            .GetDouble();
+
+                        double off = data.GetProperty("offLevel")
+                            .GetDouble();
+
+                        double max = actuator.OnWhenAbove ? 100 : 30;
+
+                        if (on < 0 || off < 0 ||
+                            on > max || off > max)
+                            break;
+
+                        if (actuator.OnWhenAbove
+                            ? on <= off
+                            : on >= off)
+                            break;
+
+                        actuator.OnLevel = on;
+                        actuator.OffLevel = off;
+                        break;
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(
+                    $"Invalid command: {ex.Message}");
+            }
+        }
     }
 }

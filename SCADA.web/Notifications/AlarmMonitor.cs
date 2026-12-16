@@ -32,7 +32,7 @@ namespace SCADA.web.Notifications
             lock (_lock)
             {
                 AlarmState state = GetState(reading.Topic);
-                bool exceeded = reading.Value > sensor.Max;
+                bool exceeded = reading.Value > sensor.Max || reading.Value < sensor.Min;
                 string time = DateTime.Now.ToString("HH:mm:ss");
 
                 if (exceeded)
@@ -46,7 +46,8 @@ namespace SCADA.web.Notifications
                         state.LastAlarmSentUtc = now;
                         message = "АВАРІЯ " + time + "\n"
                             + sensor.Name + ": " + reading.Value.ToString("F1")
-                            + " " + reading.Unit + " (поріг " + sensor.Max + ")";
+                            + " " + reading.Unit
+                            + $" (допустимі межі: {sensor.Min}–{sensor.Max})";
                     }
                 }
                 else if (state.Active)
@@ -58,7 +59,8 @@ namespace SCADA.web.Notifications
                         state.AlarmSent = false;
                         message = "НОРМА " + time + "\n"
                             + sensor.Name + ": " + reading.Value.ToString("F1")
-                            + " " + reading.Unit + " (поріг " + sensor.Max + ")";
+                            + " " + reading.Unit
+                            + $" (допустимі межі: {sensor.Min}–{sensor.Max})";
                     }
                 }
             }

@@ -36,8 +36,11 @@ public class AcutatorConfiguration
     }
 
 
-    public string? Evaluate()
+        public string? Evaluate()
     {
+        if (ManualMode)
+            return null;
+
         double value = ControlSensor.Value;
 
         if (!Acutator.IsOn && ShouldTurnOn(value))
@@ -78,4 +81,5 @@ public class AcutatorConfiguration
 
         return value >= OffLevel;
     }
+    public bool ManualMode { get; set; } = false;
 }

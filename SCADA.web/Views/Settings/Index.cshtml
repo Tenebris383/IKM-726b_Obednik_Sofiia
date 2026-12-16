@@ -30,3 +30,137 @@
         }
     </tbody>
 </table> 
+
+<hr class="my-4" />
+
+<h2>Actuator settings</h2>
+
+<table class="table">
+
+    <thead>
+        <tr>
+            <th>Actuator</th>
+            <th>ON setpoint</th>
+            <th>OFF setpoint</th>
+            <th>Control</th>
+        </tr>
+    </thead>
+
+    <tbody>
+
+        <tr>
+            <td>Spillway</td>
+
+            <td>
+                <input form="spillwayForm"
+                       type="number"
+                       name="onLevel"
+                       placeholder="50"
+                       class="form-control" />
+            </td>
+
+            <td>
+                <input form="spillwayForm"
+                       type="number"
+                       name="offLevel"
+                       placeholder="40"
+                       class="form-control" />
+            </td>
+
+            <td>
+                <form id="spillwayForm"
+                      method="post"
+                      asp-action="ControlActuator"
+                      class="d-flex gap-2">
+
+                    <input type="hidden"
+                           name="actuator"
+                           value="spillway" />
+
+                    <button name="operation"
+                            value="SET"
+                            class="btn btn-warning">
+                        Save
+                    </button>
+
+                    <button name="operation"
+                            value="ON"
+                            class="btn btn-success">
+                        ON
+                    </button>
+
+                    <button name="operation"
+                            value="OFF"
+                            class="btn btn-danger">
+                        OFF
+                    </button>
+
+                    <button name="operation"
+                            value="AUTO"
+                            class="btn btn-secondary">
+                        AUTO
+                    </button>
+
+                </form>
+            </td>
+        </tr>
+
+        <tr>
+            <td>Excitation</td>
+
+            <td>
+                <input form="excitationForm"
+                       type="number"
+                       name="onLevel"
+                       placeholder="8"
+                       class="form-control" />
+            </td>
+
+            <td>
+                <input form="excitationForm"
+                       type="number"
+                       name="offLevel"
+                       placeholder="15"
+                       class="form-control" />
+            </td>
+
+            <td>
+                <form id="excitationForm"
+                      method="post"
+                      asp-action="ControlActuator"
+                      class="d-flex gap-2">
+
+                    <input type="hidden"
+                           name="actuator"
+                           value="excitation" />
+
+                    <button name="operation"
+                            value="SET"
+                            class="btn btn-warning">
+                        Save
+                    </button>
+
+                    <button name="operation"
+                            value="ON"
+                            class="btn btn-success">
+                        ON
+                    </button>
+
+                    <button name="operation"
+                            value="OFF"
+                            class="btn btn-danger">
+                        OFF
+                    </button>
+
+                    <button name="operation"
+                            value="AUTO"
+                            class="btn btn-secondary">
+                        AUTO
+                    </button>
+
+                </form>
+            </td>
+        </tr>
+
+    </tbody>
+</table>
