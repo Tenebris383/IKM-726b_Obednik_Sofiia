@@ -16,12 +16,12 @@ namespace lab3
         {
             if (isUpperLevel) 
             {
-                Value = new Random().NextDouble() * 60; ;
+                Value = new Random().NextDouble() * 80; ;
                 Console.WriteLine($"Sensor {Name} measured level {Value:F2} m.");
             }
             else
             {
-                Value = new Random().NextDouble() * 40; 
+                Value = new Random().NextDouble() * 60; 
                 Console.WriteLine($"Sensor {Name} measured level {Value:F2} m.");
             }
         }

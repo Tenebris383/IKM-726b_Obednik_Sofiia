@@ -12,7 +12,7 @@ namespace lab3
 
         public override void ReadValue()
         {
-            Value = new Random().NextDouble() * 100;
+            Value = new Random().NextDouble() * 600;
             Console.WriteLine($"Sensor {Name} measured flow {Value:F2} m3/s.");
         }
     }

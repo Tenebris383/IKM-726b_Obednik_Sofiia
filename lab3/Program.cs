@@ -46,6 +46,10 @@ public class Program
         hydroelectricPowerPlant.Outputs.Add(powerSignal);
         hydroelectricPowerPlant.Outputs.Add(turbineControl);
 
+        hydroelectricPowerPlant.Monitor();
+
+        Console.WriteLine();
+
         hydroelectricPowerPlant.CheckAlarms();
 
         emergency.CheckAll(hydroelectricPowerPlant);
@@ -62,9 +66,11 @@ public class Program
             }
 
             Console.WriteLine(alarmItem.Name + ": " + alarmItem.GetStatus());
+
             Console.ResetColor();
         }
 
-        hydroelectricPowerPlant.Monitor();
+        Console.WriteLine();
+        Console.WriteLine("System status: " + emergency.GetStatus());
     }
 }

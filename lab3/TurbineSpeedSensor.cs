@@ -12,7 +12,7 @@ namespace lab3
 
         public override void ReadValue()
         {
-            Value = new Random().NextDouble() * 100;
+            Value = new Random().NextDouble() * 350;
             Console.WriteLine($"Sensor {Name} measured speed {Value:F0} Rpm.");
         }
     }
