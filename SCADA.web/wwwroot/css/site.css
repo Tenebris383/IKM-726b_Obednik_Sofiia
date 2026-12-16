@@ -1,0 +1,198 @@
+html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+  margin-bottom: 60px;
+}
+
+.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
+  color: var(--bs-secondary-color);
+  text-align: end;
+}
+
+.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
+  text-align: start;
+}
+.scheme {
+    position: relative;
+    width: 900px;
+    height: 450px;
+    border: 1px solid #ccc;
+    background: url('/img/HydroelectricPowerPlant.png') 0 0 / 100% 100% no-repeat;
+}
+
+.sensor {
+    position: absolute;
+    width: 180px;
+    padding: 6px 10px;
+    background: #fff;
+    border-radius: 6px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, .25);
+    font-size: 14px;
+}
+
+    .sensor .value {
+        font-size: 20px;
+        font-weight: bold;
+    }
+
+    .sensor.normal {
+        background-color: #d4edda;
+        border: 2px solid #28a745;
+    }
+
+    .sensor.alarm {
+        background-color: #fff3cd;
+        border: 2px solid #ffc107;
+    }
+
+    .sensor.emergency {
+        background-color: #f8d7da;
+        border: 2px solid #dc3545;
+    }
+
+.scada-clock {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    margin-left: 1.5rem;
+    margin-right: 1rem;
+    line-height: 1.1;
+}
+
+    .scada-clock b {
+        font-size: 1.3rem;
+        font-family: Consolas, monospace;
+    }
+
+    .scada-clock small {
+        color: #666;
+    }
+/* */
+.scada-page {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+}
+/* */
+.cal {
+    border-collapse: collapse;
+    text-align: center;
+    background: #fff;
+}
+
+    .cal caption {
+        caption-side: top;
+        text-align: center;
+        font-weight: bold;
+        color: #333;
+    }
+
+    .cal th, .cal td {
+        width: 34px;
+        padding: 4px;
+        border: 1px solid #ddd;
+    }
+
+    .cal th {
+        color: #888;
+        font-weight: normal;
+    }
+
+    .cal .weekend {
+        color: #c0392b;
+    }
+
+    .cal .today {
+        background: #4a7a5a;
+        color: #fff;
+        font-weight: bold;
+    }
+.acutator {
+    position: absolute;
+    width: 180px;
+    padding: 6px 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-radius: 6px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, .25);
+    background: #e3e3e3;
+    color: #666;
+    transition: background 0.3s, color 0.3s;
+}
+
+    .acutator .icon {
+        display: inline-block;
+        font-size: 28px;
+        line-height: 1;
+        white-space: nowrap;
+    }
+
+    .acutator .state {
+        font-size: 18px;
+        font-weight: bold;
+    }
+
+    .acutator.on {
+        background: #d4f5dc;
+        color: #14672b;
+        outline: 2px solid #2e9e4d;
+    }
+
+        /* Водоскид */
+        .acutator.on[data-kind="water"] .icon {
+            color: #168ed1;
+            animation: acutator-flow 1.5s ease-in-out infinite;
+        }
+
+        /* Збудження генератора */
+        .acutator.on[data-kind="excitation"] .icon {
+            color: #e6a700;
+            animation: acutator-electric 0.8s ease-in-out infinite;
+        }
+
+/* Анімація руху води */
+@keyframes acutator-flow {
+    0%, 100% {
+        transform: translateX(-3px) scaleY(1);
+    }
+
+    50% {
+        transform: translateX(3px) scaleY(1.25);
+    }
+}
+
+/* Анімація електричної активності */
+@keyframes acutator-electric {
+    0%, 100% {
+        opacity: 0.7;
+        transform: scale(1);
+        text-shadow: none;
+    }
+
+    50% {
+        opacity: 1;
+        transform: scale(1.15);
+        text-shadow: 0 0 10px #ffc107;
+    }
+}
+.acutator.off .icon {
+    filter: grayscale(1);
+}

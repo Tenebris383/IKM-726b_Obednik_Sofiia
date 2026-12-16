@@ -1,0 +1,40 @@
+﻿@{
+    ViewData["Title"] = "Trends";
+}
+
+<h2>Sensor trends</h2>
+
+<div class="mb-3">
+    <label for="period">Time range:</label>
+
+    <select id="period" class="form-select w-auto">
+        <option value="5">Last 5 minutes</option>
+        <option value="15" selected>Last 15 minutes</option>
+        <option value="30">Last 30 minutes</option>
+        <option value="60">Last 60 minutes</option>
+    </select>
+</div>
+
+<div id="sensorList" class="d-flex flex-wrap gap-3 mb-3">
+</div>
+
+<div class="mb-3">
+    <button id="selectAll"
+            class="btn btn-outline-primary">
+        Select all
+    </button>
+
+    <button id="clearAll"
+            class="btn btn-outline-secondary">
+        Clear all
+    </button>
+</div>
+
+<div style="width: 100%; height: 65vh;">
+    <canvas id="sensorChart"></canvas>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
+    <script src="~/js/trends.js"></script>
+}
