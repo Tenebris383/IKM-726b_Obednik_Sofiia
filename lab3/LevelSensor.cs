@@ -7,7 +7,7 @@ namespace lab3
     public class LevelSensor : Sensor
     {
         private readonly bool isUpperLevel;
-        public LevelSensor(string name, HydroelectricPowerPlant plant, bool isUpperLevel) : base(name, plant)
+        public LevelSensor(string name, bool isUpperLevel) : base(name)
         {
             this.isUpperLevel = isUpperLevel;
         }
@@ -16,12 +16,12 @@ namespace lab3
         {
             if (isUpperLevel) 
             {
-                Value = Plant.UpperLevel;
+                Value = new Random().NextDouble() * 60; ;
                 Console.WriteLine($"Sensor {Name} measured level {Value:F2} m.");
             }
             else
             {
-                Value = Plant.TailLevel;
+                Value = new Random().NextDouble() * 40; 
                 Console.WriteLine($"Sensor {Name} measured level {Value:F2} m.");
             }
         }

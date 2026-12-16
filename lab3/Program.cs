@@ -11,15 +11,15 @@ public class Program
 
         hydroelectricPowerPlant.Start();
 
-        PressureSensor pressureSensorBefore = new PressureSensor("Pressure before turbine", hydroelectricPowerPlant, true);
-        PressureSensor pressureSensorAfter = new PressureSensor("Pressure after turbine", hydroelectricPowerPlant, false);
-        LevelSensor levelSensorHead = new LevelSensor("Level in the headpond", hydroelectricPowerPlant, true);
-        LevelSensor levelSensorTail = new LevelSensor("Level in the tailrace", hydroelectricPowerPlant, false);
-        FlowSensor flowSensor = new FlowSensor("Water flow", hydroelectricPowerPlant);
-        SpeedSensor speedSensor = new SpeedSensor("Turbine speed", hydroelectricPowerPlant);
-        VoltageSensor voltageSensor = new VoltageSensor("Voltage of the generator", hydroelectricPowerPlant);
-        CurrentSensor currentSensor = new CurrentSensor("Current of the generator", hydroelectricPowerPlant);
-        GatePositionSensor gatePositionSensor = new GatePositionSensor("Position of the gate", hydroelectricPowerPlant);
+        PressureSensor pressureSensorBefore = new PressureSensor("Pressure before turbine", true);
+        PressureSensor pressureSensorAfter = new PressureSensor("Pressure after turbine", false);
+        LevelSensor levelSensorHead = new LevelSensor("Level in the headpond", true);
+        LevelSensor levelSensorTail = new LevelSensor("Level in the tailrace", false);
+        FlowSensor flowSensor = new FlowSensor("Water flow");
+        SpeedSensor speedSensor = new SpeedSensor("Turbine speed");
+        VoltageSensor voltageSensor = new VoltageSensor("Voltage of the generator");
+        CurrentSensor currentSensor = new CurrentSensor("Current of the generator");
+        GatePositionSensor gatePositionSensor = new GatePositionSensor("Position of the gate");
 
         AnalogOutput gateControl = new AnalogOutput("Gate control");
         DiscreteOutput startSystem = new DiscreteOutput("System start");
@@ -46,7 +46,6 @@ public class Program
         hydroelectricPowerPlant.Outputs.Add(powerSignal);
         hydroelectricPowerPlant.Outputs.Add(turbineControl);
 
-        hydroelectricPowerPlant.UpdateState();
         hydroelectricPowerPlant.CheckAlarms();
 
         emergency.CheckAll(hydroelectricPowerPlant);

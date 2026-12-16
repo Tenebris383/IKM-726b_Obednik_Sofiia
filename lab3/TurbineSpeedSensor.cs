@@ -6,13 +6,13 @@ namespace lab3
 {
     public class SpeedSensor : Sensor
     {
-        public SpeedSensor(string name, HydroelectricPowerPlant plant) : base(name, plant)
+        public SpeedSensor(string name) : base(name)
         {
         }
 
         public override void ReadValue()
         {
-            Value = Plant.TurbineSpeed;
+            Value = new Random().NextDouble() * 100;
             Console.WriteLine($"Sensor {Name} measured speed {Value:F0} Rpm.");
         }
     }

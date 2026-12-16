@@ -6,13 +6,13 @@ namespace lab3
 {
     public class CurrentSensor : Sensor
     {
-        public CurrentSensor(string name, HydroelectricPowerPlant plant) : base(name, plant)
+        public CurrentSensor(string name) : base(name)
         {
         }
 
         public override void ReadValue()
         {
-            Value = Plant.GeneratorCurrent;
+            Value = new Random().NextDouble() * 50;
 
             Console.WriteLine($"Sensor {Name} measured current {Value:F2} A.");
         }
